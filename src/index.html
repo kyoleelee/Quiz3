@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz 03 · Random Circles | Rui Li</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f2;color:#202120;font:14px Arial,sans-serif}
+main{width:min(94vw, max(600px,calc(100vh - 132px)),1000px);margin:0 auto;padding:20px 0}
+header,footer,nav,button{display:flex;align-items:center;justify-content:space-between;gap:9px}
+h1{font-size:22px;margin:0;letter-spacing:-.6px}
+small,footer{font:12px monospace;color:#656761}
+small{display:block;margin-bottom:5px;letter-spacing:1px}
+button{border:1px solid #d6d7d1;border-radius:8px;padding:10px 14px;background:white;color:inherit;cursor:pointer;font:inherit}
+button:first-child{background:#222421;color:white;border-color:#222421}
+button:hover{opacity:.78}
+button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+#art{display:block;width:100%;height:auto;background:white;overflow:hidden;margin:15px 0 12px;box-shadow:0 0 0 1px #0001,0 4px 16px #00000008}
+@media(max-width:560px){header{flex-wrap:wrap}nav{width:100%}button{flex:1;justify-content:center}}
+@media(max-width:380px){header button{padding:8px;font-size:12px}.brand{font-size:17px}footer{flex-wrap:wrap;font-size:10px}}
+</style>
+<main>
+<header>
+<div><small>ECE 535 / QUIZ 03</small><h1>Random Circles</h1></div>
+<nav>
+<button id="again"><svg viewBox="0 0 24 24"><path d="M20 10a8.2 8.2 0 1 0 -1 7M20 4v6h-6"/></svg>Regenerate</button>
+<button id="save"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download SVG</button>
+</nav>
+</header>
+<svg id="art" xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" stroke="black" stroke-width="1" role="img" aria-label="1,000 randomly colored circles without overlaps"></svg>
+<footer><span>1,000 circles · 1000 × 1000 px</span><span>Rui Li / 2016</span></footer>
+</main>
+<script>
+const art = document.querySelector('#art')
+const randomInt = limit => Math.floor(Math.random() * limit)
+const channel = () => Math.ceil(Math.random() * 255)
+
+function generate() {
+  const circles = []
+  candidate: while (circles.length < 1000) {
+    const x = randomInt(999), y = randomInt(999), r = randomInt(199) + 1
+    for (const c of circles) {
+      if ((x-c.x)**2 + (y-c.y)**2 < (r+c.r)**2) continue candidate
+    }
+    circles.push({x,y,r})
+  }
+  art.innerHTML = circles.map(({x,y,r}) =>
+    `<circle cx="${x}" cy="${y}" r="${r}" fill="rgb(${channel()},${channel()},${channel()})"/>`
+  ).join('\n')
+}
+document.querySelector('#again').onclick = generate
+document.querySelector('#save').onclick = () => {
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([art.outerHTML], {type:'image/svg+xml'}))
+  link.download = 'circleImage.svg'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000)
+}
+generate()
+</script>
+</html>

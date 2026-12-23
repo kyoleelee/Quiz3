@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Void Drift · Circle Studio III</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#030612;color:#f4fbff;font:600 14px Arial,sans-serif;overflow:hidden;user-select:none}
+canvas{display:block;width:100vw;height:100dvh;touch-action:none}
+header,footer{position:absolute;left:4%;right:4%;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+header{top:4%}footer{bottom:4%;color:#a0b4cb}
+small,header,footer,.tag,button{font:700 12px Consolas,monospace;letter-spacing:2px}
+button{color:inherit;background:#08122c96;cursor:pointer;border:1px solid #97dfff55;padding:12px 17px;pointer-events:auto;touch-action:manipulation}
+button:hover,button:focus-visible{color:#78faff;border-color:#78faff}
+.brand,.tools,.keys,.keys span{display:flex;align-items:center;gap:12px}
+.brand svg{width:38px;fill:#66f9ff}
+.tools{gap:8px}
+#panel{position:absolute;left:9%;top:49%;transform:translateY(-50%);pointer-events:none}
+.tag{color:#72faff;display:flex;align-items:center;gap:14px;letter-spacing:3px}
+.tag:before{content:'';width:38px;height:2px;background:#72faff;box-shadow:0 0 12px cyan}
+h1{font:1000 clamp(72px,min(11.5vw,18vh),200px)/.82 Arial,sans-serif;transform:skew(-12deg) scaleX(1.09);transform-origin:left;letter-spacing:-.063em;margin:.19em 0 .22em -.04em;-webkit-text-stroke:.025em}
+h1 b{display:block;color:#66f6ff;background:linear-gradient(#afffff,#14d3fd 80%);background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke-color:#58ecff}
+p{color:#ccdbef;font:16px/1.55 Arial,sans-serif;margin:0 0 26px;max-width:440px}
+#launch{background:#69f7ff;color:#031827;font:bold italic 18px Arial;letter-spacing:1.3px;padding:19px 30px;min-width:264px;text-align:left;clip-path:polygon(0 0,100% 0,100% 67%,93% 100%,0 100%);transition:.2s}
+#launch:hover{background:white;transform:translateX(5px)}
+#launch:after{content:'❯❯';float:right;letter-spacing:-1px}
+.keys{margin-top:25px;gap:22px;font:12px Consolas,monospace;letter-spacing:1px;color:#c1d1e9}
+.keys span{gap:7px}
+kbd{padding:5px 7px;border:1px solid #7897b688;border-radius:4px;color:white;background:#11203bbc}
+#fire{display:none;position:absolute;bottom:18px;right:15px;border-radius:100%;width:80px;height:80px;background:#143451aa;touch-action:none}
+[hidden]{display:none!important}
+body.play #panel,body.play footer,body.play .brand{display:none}
+body.play header{top:12px;right:12px;left:auto}
+body.play button{padding:8px;letter-spacing:1px}
+body:not(.play) #pause{display:none}
+#panel.compact h1{font-size:min(9vw,13vh);margin:.28em 0}
+@media(pointer:coarse){body.play #fire{display:block}.keys{display:none}}
+@media(max-width:750px){header,footer,.tag,button{font-size:10px;letter-spacing:1px}.brand{gap:6px}.brand svg{width:26px}#panel{left:7%;top:55%}h1{font-size:min(21vw,15vh)}#panel.compact h1{font-size:14vw}p{font-size:14px;max-width:85vw;text-shadow:0 1px 4px black}footer span:last-child{display:none}.keys{gap:9px;font-size:10px}#launch{min-width:220px;font-size:15px;padding:16px}body.play header{top:auto;bottom:10px;left:8px;right:auto}}
+@media(max-height:550px){.keys,footer,.tag{display:none}#panel{top:56%}h1,#panel.compact h1{font-size:15vh}p{margin-bottom:10px;font-size:12px}#launch{padding:12px}}
+
+body.won #panel{left:0;top:54%;width:100%;text-align:center}
+body.won .tag{justify-content:center;color:#ffe595;font-size:clamp(13px,2vw,26px);letter-spacing:4px;display:flex}
+body.won .tag:before,body.won .keys,body.won footer{display:none}
+body.won #panel h1{font-size:min(12vw,13vh);transform-origin:center;margin:.25em 0}
+body.won p{margin:0 auto 24px;max-width:94%;color:white}
+body.won #launch{background:#ffe389}
+@media(max-height:500px){body.won #panel{top:60%}body.won p{margin-bottom:10px}}
+
+#levels,.select #panel,.select footer{display:none}
+.select #levels{display:block;position:absolute;left:9%;width:min(430px,82vw);top:51%;transform:translateY(-50%);text-shadow:0 2px 8px #030617}
+#levels h2{font:1000 italic clamp(29px,4.3vw,53px)/1 Arial;letter-spacing:-2px;margin:12px 0}
+#levels strong{color:#74f8ff}
+#levels button{display:flex;width:100%;align-items:center;justify-content:space-between;background:#06122ce6;padding:17px 20px;margin:10px 0;letter-spacing:1px}
+#levels b{font:900 italic 22px Arial}
+#levels button:last-child{color:#7ffaff;border-color:#64faff;background:#07334aee}
+#levels button:focus-visible,#levels button:hover{outline:2px solid #79ffff;outline-offset:2px}
+#levels em{font:700 10px monospace;background:#70faff;color:#071228;padding:4px 6px;margin-left:10px;vertical-align:middle}
+@media(max-height:545px){#levels p{margin:4px 0}#levels h2{margin:5px 0;font-size:25px}#levels button{padding:7px 14px;margin:6px 0}#levels b{font-size:17px}.select #levels{top:57%}}
+@media(max-width:450px){#levels button{padding:13px 10px}#levels b{font-size:18px}#levels em{font-size:9px;margin-left:5px}}
+#levels h2{font-size:clamp(19px,5vw,32px)}
+@media(max-width:450px){#levels em{display:none}}
+@media(max-height:545px){#levels h2{font-size:20px}}
+
+#exit{display:none}
+.play #exit,.paused #exit,.select #exit{display:block}
+#exit:hover{color:#ffa3aa;border-color:#ffa3aa}
+@media(max-width:750px){.tools{gap:4px}.tools button{padding:8px 6px}.paused .brand,.select .brand{display:none}.paused header,.select header{justify-content:flex-end}.play #fire{width:68px;height:68px}}
+@media(max-width:380px){.play .tools button{font-size:9px;padding:7px 4px}}
+</style>
+<canvas aria-label="Void Drift space flight game"></canvas>
+<header><div class="brand"><svg viewBox="0 0 44 32"><path d="M0 1h9l13 18L35 1h9L22 32zM15 1h14l-7 10z"/></svg>CIRCLE STUDIO &nbsp; / &nbsp; III</div><div class="tools"><button id="audio">SOUND ON</button><button id="pause">Ⅱ PAUSE</button><button id="exit" title="Return to main menu">EXIT</button></div></header>
+<div id="panel">
+<div class="tag" id="tag">ARCADE &nbsp; / &nbsp; SURVIVAL</div>
+<h1 id="title">VOID<b>DRIFT</b></h1>
+<p id="info">Choose your starting level. Survive 25 seconds per level.<br>Collect shields and ammo. Fire in both directions.</p>
+<button id="launch">START FLIGHT</button>
+<div class="keys"><span><kbd>← ↑ ↓ →</kbd> MOVE</span><span><kbd>CTRL</kbd> FIRE</span><span><kbd>ESC</kbd> PAUSE</span></div>
+</div>
+<section id="levels" aria-label="Choose starting level">
+<div class="tag">FLIGHT SETUP</div><h2>SELECT STARTING LEVEL</h2>
+<p>We recommend <strong>Hard</strong> for the full experience. Start here to face the densest swarm and win in one round.</p>
+<button><b>Level 1 - Easy</b>25s</button>
+<button><b>Level 2 - Medium</b>25s</button>
+<button><b>Level 3 - Hard</b><em>RECOMMENDED</em>25s</button>
+</section>
+<footer><span>01 — 03 &nbsp; / &nbsp; EASY TO HARD</span><span>RUI LI &nbsp; • &nbsp; QUIZ 03</span></footer>
+<button id="fire">FIRE</button>
+<audio id="theme" autoplay preload="auto" loop src="menu.mp3"></audio>
+<script src="game.js"></script>
+</html>
+
